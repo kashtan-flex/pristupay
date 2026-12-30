@@ -6,7 +6,7 @@ html.report-mode body>#home,html.report-mode body>.backdrop{visibility:hidden!im
 html.report-mode #home *,html.report-mode #home *::after,html.report-mode .backdrop,html.report-mode .backdrop *,html.report-mode .backdrop *::before,html.report-mode .backdrop *::after{animation-play-state:paused!important}
 #info .motionChoice{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:16px 0;font-size:12px}
 .motionChoice select{background:#191b1f;color:#fff;border:1px solid #fff3;border-radius:9px;padding:7px;font:inherit}
-</style></head>
+</style><style>html[data-static],html[data-static] *,html[data-static] *::before,html[data-static] *::after{animation:none!important;transition:none!important}</style></head>
 <body class="final-active"><style id="landing">
 :root{--wave-h:399;--bg-h:407;--pad:clamp(20px,4vw,78px);--mint:#b4dfa6}
 body.final-active{overflow:auto;overflow-x:hidden}
@@ -76,9 +76,10 @@ const setting=$('motionChoice'),keyMotion='pristupay.motion'
 try{const pref=localStorage.getItem(keyMotion);if(['on','off','system'].includes(pref))setting.value=pref}catch{}
 const limited=()=>setting.value==='off'||(setting.value==='system'&&matchMedia('(prefers-reduced-motion: reduce)').matches)
 function motionCSS(text){
- return text.replace(/\(prefers-reduced-motion:\s*(reduce|no-preference)\)/g,(_,mode)=>(mode==='reduce')===limited()?'(min-width:0px)':'(max-width:0px)')
+ return text.replace('animation-duration:.001ms!important;transition-duration:.001ms!important','animation:none!important;transition:none!important').replace(/\(prefers-reduced-motion:\s*(reduce|no-preference)\)/g,(_,mode)=>(mode==='reduce')===limited()?'(min-width:0px)':'(max-width:0px)')
 }
 function motionStyles(){
+ document.documentElement.toggleAttribute('data-static',limited())
  for(const style of document.querySelectorAll('style')){
  if(style.initialMotion===undefined){if(!style.textContent.includes('prefers-reduced-motion'))continue;style.initialMotion=style.textContent}
  style.textContent=motionCSS(style.initialMotion)
@@ -97,6 +98,7 @@ function present(page){
  page=page.replace(/function updateBackdropHue\(i\)\{[^}]+\}/,"const lightMaps=parent.reportLights;(function lightSheet(){\n const st=document.createElement('style');st.textContent=\"\\n:root{transition:none!important}\\n.backdrop .wave{filter:none!important;will-change:transform}\\n.backdrop .wave::before,.backdrop .wave::after,.lightCopy{position:absolute;inset:-22.222% -33.333%;background:var(--light) center/100% 100% no-repeat;pointer-events:none}\\n.backdrop .wave::after{background-image:var(--greenLight)}\\n.backdrop .grain-webp{mix-blend-mode:normal;opacity:.024}\\n#track>.slide:not(.active):not(.depart88){content-visibility:hidden}\\n@keyframes hueIn{from{opacity:0}to{opacity:1}}\\nbody:not(.final-active) .backdrop .wave.hueIn::before{animation:hueIn 1.5s ease-in-out both}\\n.lightCopy,.baseCopy{pointer-events:none;will-change:opacity}\\n.baseCopy{position:absolute;inset:0;z-index:-1}\\n\";document.head.append(st);\n const bg=document.querySelector('.backdrop');\n bg.style.setProperty('--greenLight','url('+lightMaps[0]+')');\n bg.style.setProperty('--light','url('+lightMaps[210]+')');\n}\n)();let prevHue=210;function updateBackdropHue(i){\n const h=i===total-1?huePalette[total-2]:(huePalette[i]??210);\n if(h===prevHue)return;\n const bg=document.querySelector('.backdrop');\n const fade=(parent,cls,prop,val)=>{\n  const layer=document.createElement('i');layer.className=cls;layer.style[prop]=val;parent.append(layer);\n  const anim=layer.animate([{opacity:1},{opacity:0}],{duration:1500,easing:'ease-in-out'});\n  anim.onfinish=()=>layer.remove();\n };\n if(i===total-1)bg.querySelectorAll('.hueIn').forEach(el=>el.classList.remove('hueIn'));\n bg.querySelectorAll('.lightCopy,.baseCopy').forEach(el=>el.remove());\n if(!reduce.matches&&i!==total-1){\n  fade(bg,'baseCopy','backgroundImage',getComputedStyle(bg).backgroundImage);\n  for(const wave of bg.querySelectorAll('.wave')){\n   wave.classList.remove('hueIn');\n   fade(wave,'lightCopy','backgroundImage','url('+lightMaps[prevHue]+')');\n  }\n  void bg.offsetWidth;\n  for(const wave of bg.querySelectorAll('.wave'))wave.classList.add('hueIn');\n }\n bg.style.setProperty('--light','url('+lightMaps[h]+')');\n bg.style.setProperty('--bg-h',String(h+8));prevHue=h;\n}\n")
 
  let out=motionCSS(page)
+ if(limited())out=out.replace('</head>','<style>#track .slide .qr-complete{opacity:1!important;animation:none!important}html:root,html:root body,html:root body *,html:root body *::before,html:root body *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}</style></head>')
  out=out.replace('function fit(){fitCod18();',"function fit(single){const local=single===true,scope=local?slides[index]:document;if(!local||index===2)fitCod18();")
  .replace("document.querySelectorAll('.value.atomic')","scope.querySelectorAll('.value.atomic')")
  .replace("document.querySelectorAll('.value:not(.atomic):not(.infinity-value)')","scope.querySelectorAll('.value:not(.atomic):not(.infinity-value)')")
