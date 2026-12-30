@@ -1,0 +1,7 @@
+body{background:#090b0b;color:white;margin:0}
+
+html.landing-boot{background:#090b0b!important}
+html.landing-boot body{opacity:0!important;visibility:hidden!important;pointer-events:none!important}
+html.landing-boot body *,html.landing-boot body *::before,html.landing-boot body *::after{animation-play-state:paused!important;transition:none!important}
+html.report-mode body>#home,html.report-mode body>.backdrop{visibility:hidden!important;pointer-events:none!important}
+html.report-mode #home *,html.report-mode #home *::after,html.report-mode .backdrop,html.report-mode .backdrop *,html.report-mode .backdrop *::before,html.report-mode .backdrop *::after{animation-play-state:paused!important}
